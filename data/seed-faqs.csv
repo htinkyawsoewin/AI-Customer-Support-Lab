@@ -1,0 +1,66 @@
+"""
+text,intent
+"I forgot my password",account_security
+"Can't log into my account",account_security
+"My account is locked",account_security
+"Need to reset password",account_security
+"How do I change my password",account_security
+"Login issues",account_security
+"Account security settings",account_security
+"Two factor authentication setup",account_security
+"Unlock my account please",account_security
+"Password requirements",account_security
+"Sign in problems",account_security
+"Authentication error message",account_security
+"Where is my invoice",billing_support
+"Payment method update needed",billing_support
+"Billing question about charges",billing_support
+"Refund request for subscription",billing_support
+"Subscription was cancelled",billing_support
+"Credit card was declined",billing_support
+"Billing address change",billing_support
+"Invoice not received this month",billing_support
+"Payment failed to process",billing_support
+"Want to upgrade subscription",billing_support
+"Downgrade my current plan",billing_support
+"Cancel my subscription",billing_support
+"Website not loading properly",technical_support
+"Getting error message",technical_support
+"Mobile app crashed",technical_support
+"Want to report a bug",technical_support
+"Having technical issues",technical_support
+"System appears to be down",technical_support
+"Feature not working properly",technical_support
+"Page loading problems",technical_support
+"Performance issues with app",technical_support
+"Browser compatibility problems",technical_support
+"Mobile app won't open",technical_support
+"Connection timeout error",technical_support
+"Server error 500",technical_support
+"Feature stopped working",technical_support
+"Where is my order",shipping_support
+"Track my package please",shipping_support
+"Shipping delay notification",shipping_support
+"What's my delivery status",shipping_support
+"Order hasn't arrived yet",shipping_support
+"Wrong delivery address",shipping_support
+"Need to return an item",shipping_support
+"Want to exchange product",shipping_support
+"What are shipping costs",shipping_support
+"How long is delivery time",shipping_support
+"Package seems to be lost",shipping_support
+"Update my shipping address",shipping_support
+"Need express shipping option",shipping_support
+"Contact information needed",general_inquiry
+"What are your business hours",general_inquiry
+"General question about service",general_inquiry
+"Product information request",general_inquiry
+"How does this work",general_inquiry
+"Getting started guide",general_inquiry
+"What features are available",general_inquiry
+"Pricing information needed",general_inquiry
+"Request a demo",general_inquiry
+"Need more details",general_inquiry
+"Help me understand this",general_inquiry
+"What can you help me with",general_inquiry
+"""

@@ -1,0 +1,58 @@
+# tests/docker-compose.test.yml
+version: '3.8'
+
+services:
+  api-gateway:
+    build: ../services/api-gateway/
+    ports:
+      - "8080:8080"
+    environment:
+      - RAG_URL=http://rag-orchestrator:8080
+      - INTENT_CLASSIFIER_URL=http://intent-classifier:8080
+    depends_on:
+      - rag-orchestrator
+      - intent-classifier
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  rag-orchestrator:
+    build: ../services/rag-orchestrator/
+    ports:
+      - "8081:8080"
+    environment:
+      - LLM_ADAPTER_URL=http://llm-adapter:8080
+      - INTENT_CLASSIFIER_URL=http://intent-classifier:8080
+    depends_on:
+      - llm-adapter
+      - intent-classifier
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  llm-adapter:
+    build: ../services/llm-adapter/
+    ports:
+      - "8082:8080"
+    environment:
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT:-}
+      - AZURE_OPENAI_KEY=${AZURE_OPENAI_KEY:-}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  intent-classifier:
+    build: ../services/intent-classifier/
+    ports:
+      - "8083:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

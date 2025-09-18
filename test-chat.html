@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPT-4 Chatbot Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .chat-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .messages {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        .message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .user {
+            background: #007bff;
+            color: white;
+            text-align: right;
+        }
+        .assistant {
+            background: #f1f1f1;
+            color: black;
+        }
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .endpoint-selector {
+            margin-bottom: 20px;
+        }
+        select {
+            padding: 5px;
+            margin: 0 10px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <h1>GPT-4 Chatbot Test</h1>
+        
+        <div class="endpoint-selector">
+            <label>Backend Endpoint:</label>
+            <select id="endpointSelect">
+                <option value="https://chatbot-dev.technexis.io/api">Ingress (HTTPS)</option>
+                <option value="http://20.15.80.249/api">LoadBalancer (HTTP)</option>
+                <option value="http://localhost:8080">Local Dev</option>
+            </select>
+        </div>
+
+        <div class="status" id="status">Ready to test...</div>
+        
+        <div class="messages" id="messages"></div>
+        
+        <div class="input-container">
+            <input type="text" id="messageInput" placeholder="Type your message..." />
+            <button onclick="sendMessage()">Send</button>
+            <button onclick="testHealth()">Test Health</button>
+        </div>
+    </div>
+
+    <script>
+        let sessionId = 'test-' + Date.now();
+        
+        function addMessage(text, sender) {
+            const messages = document.getElementById('messages');
+            const message = document.createElement('div');
+            message.className = `message ${sender}`;
+            message.textContent = text;
+            messages.appendChild(message);
+            messages.scrollTop = messages.scrollHeight;
+        }
+        
+        function updateStatus(text, isError = false) {
+            const status = document.getElementById('status');
+            status.textContent = text;
+            status.style.background = isError ? '#f8d7da' : '#d4edda';
+            status.style.borderColor = isError ? '#f5c6cb' : '#c3e6cb';
+        }
+        
+        function getEndpoint() {
+            return document.getElementById('endpointSelect').value;
+        }
+        
+        async function testHealth() {
+            try {
+                updateStatus('Testing health endpoint...');
+                const response = await fetch(`${getEndpoint()}/health`);
+                const data = await response.json();
+                updateStatus(`Health check: ${data.status} (${data.service} v${data.version})`);
+                addMessage(`Health: ${JSON.stringify(data)}`, 'assistant');
+            } catch (error) {
+                updateStatus(`Health check failed: ${error.message}`, true);
+                addMessage(`Health check error: ${error.message}`, 'assistant');
+            }
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addMessage(message, 'user');
+            input.value = '';
+            
+            try {
+                updateStatus('Sending message to GPT-4...');
+                
+                const response = await fetch(`${getEndpoint()}/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        session_id: sessionId,
+                        include_sources: true
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                addMessage(data.response, 'assistant');
+                
+                if (data.sources && data.sources.length > 0) {
+                    addMessage(`Sources: ${data.sources.map(s => s.title).join(', ')}`, 'assistant');
+                }
+                
+                updateStatus(`Response received (Intent: ${data.intent || 'N/A'})`);
+                
+            } catch (error) {
+                updateStatus(`Error: ${error.message}`, true);
+                addMessage(`Error: ${error.message}`, 'assistant');
+            }
+        }
+        
+        // Allow Enter key to send message
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // Test health on load
+        testHealth();
+    </script>
+</body>
+</html>
